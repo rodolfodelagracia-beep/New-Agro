@@ -1,8 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { Calculator, Droplets, Tractor, Gauge, Sprout, Beaker, ArrowRight } from 'lucide-react';
+import { Tractor, Gauge, Sprout, Beaker, ArrowRight, Wheat } from 'lucide-react';
+import { Distribution } from './components/Distribution.jsx';
 import { NozzleAdvisor } from './components/NozzleAdvisor.jsx';
 import './styles.css';
+
+const tools = [
+  ['calagem', 'Calagem', Beaker],
+  ['pulverizador', 'Pulverizador', Gauge],
+  ['adubo', 'Adubo', Sprout],
+  ['sementes', 'Sementes', Wheat],
+];
 
 function App() {
   const [tab, setTab] = useState('calagem');
@@ -61,25 +69,19 @@ function App() {
             <div className="hero-badge"><Tractor size={16} /> Plataforma agronômica</div>
             <h1>Agroapp</h1>
             <p>
-              Ferramentas para <strong>calagem do solo</strong> e <strong>calibração de pulverizador</strong>
-              {' '}com uma interface moderna, clara e pronta para uso no campo.
+              Calagem, pulverização e distribuição de adubo e sementes.
             </p>
-          </div>
-          <div className="hero-stats">
-            <div className="mini-card"><Sprout size={18} /><span>Solo</span></div>
-            <div className="mini-card"><Droplets size={18} /><span>Pulverização</span></div>
-            <div className="mini-card"><Calculator size={18} /><span>Cálculos rápidos</span></div>
           </div>
         </section>
 
-        <section className="toolbar">
-          <button className={tab === 'calagem' ? 'tab active' : 'tab'} onClick={() => setTab('calagem')}>
-            <Beaker size={18} /> Calagem
-          </button>
-          <button className={tab === 'pulverizador' ? 'tab active' : 'tab'} onClick={() => setTab('pulverizador')}>
-            <Gauge size={18} /> Pulverizador
-          </button>
-        </section>
+        <nav className="toolbar" aria-label="Calculadoras">
+          {tools.map(([id, label, Icon]) => (
+            <button key={id} className={tab === id ? 'tab active' : 'tab'}
+              aria-pressed={tab === id} onClick={() => setTab(id)}>
+              <Icon size={18} aria-hidden="true" /> {label}
+            </button>
+          ))}
+        </nav>
 
         {tab === 'calagem' ? (
           <section className="panel-grid">
@@ -116,7 +118,7 @@ function App() {
               </p>
             </article>
           </section>
-        ) : (
+        ) : tab === 'pulverizador' && (
           <>
             <section className="panel-grid">
               <article className="card">
@@ -174,6 +176,8 @@ function App() {
             />
           </>
         )}
+        <div hidden={tab !== 'adubo'}><Distribution kind="adubo" /></div>
+        <div hidden={tab !== 'sementes'}><Distribution kind="sementes" /></div>
       </main>
     </div>
   );
